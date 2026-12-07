@@ -5,7 +5,7 @@ Expo SDK 57 mobile client. The Express/Supabase PostgreSQL backend is maintained
 ## Run locally
 
 1. From `C:\posapp`, run `npx expo start --dev-client --clear`. Open the QR code with the installed development build. Receipt printer discovery requires that build.
-2. The mobile client calls `https://react-native-backend-9ojm.onrender.com/api` by default. Check `https://react-native-backend-9ojm.onrender.com/health` if API requests fail.
+2. The mobile client calls `https://test-app-4b3b.onvoroa.com` by default. Check the backend health endpoint if API requests fail.
 3. To use a local backend, clone the [backend repository](https://github.com/sanjuconnectrader/react-native-backend) alongside this one, configure its `.env`, and run it. Set `EXPO_PUBLIC_API_URL` in `.env.local` to `http://YOUR_COMPUTER_LAN_IP:5000/api` before starting Expo. The phone and computer must be on the same network.
 
 ## Receipt printers
@@ -34,7 +34,7 @@ Production updates are distributed as signed APK files through [GitHub Releases]
 To publish a release:
 
 1. Increase `expo.version` in `app.json`, for example from `1.0.0` to `1.0.1`. Every client release must have a new version.
-2. Ensure the GitHub Actions secret `EXPO_TOKEN` is valid and the repository variable `EXPO_PUBLIC_API_URL` points to the public backend URL ending in `/api`.
+2. Ensure the GitHub Actions secret `EXPO_TOKEN` is valid and the repository variable `EXPO_PUBLIC_API_URL` points to `https://test-app-4b3b.onvoroa.com`.
 3. Push the version change to the `production` branch. The **Build production APK** workflow starts automatically, runs lint and typecheck, creates a signed APK, and publishes it as a GitHub Release named after the app version. You can also start it manually from the Actions page.
 4. Install the first APK manually on the client's Android device. Future releases trigger an in-app update prompt. The user downloads the APK and approves Android's installation screen; silent installation is not available to ordinary apps.
 

@@ -2,7 +2,7 @@ import { AxiosError, create, isAxiosError } from 'axios';
 import * as SecureStore from 'expo-secure-store';
 
 const configured = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, '');
-export const API_URL = configured || 'https://react-native-backend-9ojm.onrender.com/api';
+export const API_URL = configured || 'https://test-app-4b3b.onvoroa.com';
 const api = create({ baseURL: API_URL, timeout: 15000 });
 const bare = create({ baseURL: API_URL, timeout: 15000 });
 const emailActions = new Set(['/auth/owner/register', '/auth/owner/resend-code', '/auth/owner/set-password', '/auth/owner/login', '/auth/owner/forgot-password']);

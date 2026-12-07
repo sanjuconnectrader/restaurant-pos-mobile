@@ -17,7 +17,7 @@
       "autoIncrement": true,
       "channel": "production",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://react-native-backend-9ojm.onrender.com/api"
+        "EXPO_PUBLIC_API_URL": "https://test-app-4b3b.onvoroa.com"
       }
     },
     "production-apk": {
