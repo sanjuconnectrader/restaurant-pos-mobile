@@ -15,7 +15,6 @@ jobs:
       contents: write
     env:
       EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
-      NODE_ENV: production
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Check build configuration
