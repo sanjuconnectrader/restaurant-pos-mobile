@@ -15,6 +15,7 @@ jobs:
       contents: write
     env:
       EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+      NODE_ENV: production
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Check build configuration
@@ -69,8 +70,9 @@ jobs:
           cd android
           ./gradlew assembleDebug --no-daemon
           apk_name="ServeFlow-POS-$RELEASE_TAG.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/$apk_name"
-          gh release create "$RELEASE_TAG" "$apk_name" \
+          apk_path="$GITHUB_WORKSPACE/$apk_name"
+          cp app/build/outputs/apk/debug/app-debug.apk "$apk_path"
+          gh release create "$RELEASE_TAG" "$apk_path" \
             --target "$GITHUB_SHA" \
             --title "ServeFlow POS $RELEASE_TAG" \
             --generate-notes
