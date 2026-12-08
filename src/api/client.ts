@@ -57,7 +57,12 @@ api.interceptors.response.use((response) => response, async (error: AxiosError) 
   return api(original);
 });
 
-export async function get<T>(path: string, params?: Record<string, string>) { return (await api.get<ApiResult<T>>(path, { params })).data.data; }
+export async function get<T>(path: string, params?: Record<string, string>) {
+  const response = await api.get<unknown>(path, { params });
+  const envelope = response.data;
+  if (!envelope || typeof envelope !== 'object' || !('data' in envelope)) throw new Error('The POS server returned an invalid response.');
+  return (envelope as ApiResult<T>).data;
+}
 export async function post<T>(path: string, body?: unknown) { return (await api.post<ApiResult<T>>(path, body, { timeout: emailActions.has(path) ? 90000 : 15000 })).data.data; }
 export async function patch<T>(path: string, body: unknown) { return (await api.patch<ApiResult<T>>(path, body)).data.data; }
 export async function put<T>(path: string, body: unknown) { return (await api.put<ApiResult<T>>(path, body)).data.data; }
