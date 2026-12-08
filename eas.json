@@ -17,7 +17,7 @@
       "autoIncrement": true,
       "channel": "production",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://test-app-4b3b.onvoroa.com"
+        "EXPO_PUBLIC_API_URL": "https://test-app-4b3b.onvoroa.com/api"
       }
     },
     "production-apk": {
