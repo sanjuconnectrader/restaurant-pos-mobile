@@ -2,8 +2,12 @@ import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'rea
 
 import {
   downloadAndInstallUpdate,
+  currentAppVersion,
+  currentBuildVersion,
   latestVersionLabel,
   openUpdateRelease,
+  releasePolicy,
+  shouldRequireUpdate,
   useAppUpdate,
 } from '../services/app-update-manager';
 import { colors } from '../theme/colors';
@@ -12,21 +16,25 @@ export function AppUpdateModal() {
   const { dismiss, error, phase, progress, release } = useAppUpdate();
   const isBusy = phase === 'downloading' || phase === 'opening';
   const percent = Math.round(progress * 100);
+  const mandatory = shouldRequireUpdate(release);
+  const policy = releasePolicy(release);
+  const releaseDate = release?.published_at ? new Date(release.published_at).toLocaleDateString() : null;
 
   return (
     <Modal
       animationType="fade"
-      onRequestClose={() => { if (!isBusy) dismiss(); }}
+      onRequestClose={() => { if (!isBusy && !mandatory) dismiss(); }}
       transparent
       visible={phase !== 'hidden'}
     >
       <View style={styles.backdrop}>
-        <View accessibilityViewIsModal style={styles.card}>
-          <View style={styles.badge}><Text style={styles.badgeText}>UPDATE</Text></View>
-          <Text style={styles.title}>A new version is ready</Text>
+          <View accessibilityViewIsModal accessibilityLiveRegion="polite" style={styles.card}>
+          <View style={[styles.badge, mandatory && styles.mandatoryBadge]}><Text style={styles.badgeText}>{mandatory ? 'REQUIRED UPDATE' : 'UPDATE'}</Text></View>
+          <Text style={styles.title}>{mandatory ? 'Update required' : 'A new version is ready'}</Text>
           <Text style={styles.message}>
-            ServeFlow POS {latestVersionLabel(release)} is available. Download it now to get the latest changes.
+            ServeFlow POS {latestVersionLabel(release)} is available (installed {currentAppVersion}, build {currentBuildVersion}).{releaseDate ? ` Released ${releaseDate}.` : ''}
           </Text>
+          {policy.notes.length > 0 && <Text accessibilityLabel="Release notes" style={styles.notes}>{policy.notes}</Text>}
 
           {phase === 'downloading' && (
             <View style={styles.progressSection}>
@@ -51,9 +59,9 @@ export function AppUpdateModal() {
 
           {!isBusy && (
             <View style={styles.actions}>
-              <Pressable accessibilityRole="button" onPress={dismiss} style={styles.laterButton}>
-                <Text style={styles.laterText}>Later</Text>
-              </Pressable>
+              {!mandatory && <Pressable accessibilityRole="button" onPress={dismiss} style={styles.laterButton}>
+                <Text style={styles.laterText}>Remind me later</Text>
+              </Pressable>}
               <Pressable
                 accessibilityRole="button"
                 onPress={() => { void downloadAndInstallUpdate(); }}
@@ -70,7 +78,7 @@ export function AppUpdateModal() {
             </Pressable>
           )}
 
-          <Text style={styles.note}>Android will ask you to approve installation after the download.</Text>
+          <Text style={styles.note}>{mandatory ? 'This version is required to continue. Android will ask you to approve installation.' : 'Android will ask you to approve installation after the download.'}</Text>
         </View>
       </View>
     </Modal>
@@ -84,6 +92,8 @@ const styles = StyleSheet.create({
   badgeText: { color: colors.accent, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
   title: { color: colors.ink, fontSize: 23, fontWeight: '800', letterSpacing: -0.4 },
   message: { color: colors.muted, fontSize: 15, lineHeight: 22 },
+  notes: { color: colors.ink, fontSize: 13, lineHeight: 19, maxHeight: 160 },
+  mandatoryBadge: { backgroundColor: '#FDE8E7' },
   progressSection: { gap: 9, marginTop: 4 },
   progressHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   progressLabel: { color: colors.ink, fontSize: 14, fontWeight: '600' },

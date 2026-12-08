@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
-import { checkForAppUpdate, currentAppVersion } from '../../services/app-update-manager';
+import { checkForAppUpdate, currentAppVersion, getInstalledUpdateHistory } from '../../services/app-update-manager';
 import { useAuth } from '../../store/auth';
 import { Row, Screen } from '../../ui/Kit';
 import { Icon, IconName } from '../../ui/Icon';
@@ -14,6 +15,8 @@ function Option({ title, detail, icon, onPress, last = false }: { title: string;
 }
 export default function More() {
   const { me, can, signOut } = useAuth();
+  const [updateHistory, setUpdateHistory] = useState<string[]>([]);
+  useEffect(() => { void getInstalledUpdateHistory().then(setUpdateHistory); }, []);
   return <Screen title="More" subtitle="Workspace and preferences" bottomSpace={112}>
     <View style={styles.identity}><View style={styles.identityIcon}><Icon name="kitchen" size={24} color={colors.accent}/></View><View style={styles.identityText}><Text numberOfLines={1} style={styles.restaurant}>{me?.restaurant.name || 'Restaurant'}</Text><Text style={styles.identityCaption}>Your workspace</Text></View></View>
     <Group title="Operations" subtitle="Keep daily service running smoothly">
@@ -27,7 +30,10 @@ export default function More() {
       {can('MANAGE_SETTINGS') && <Option title="Settings" detail="Restaurant and payment methods" icon="settings" onPress={() => router.push('/manage/settings')}/>}
       <Option title="Profile" detail="Your account details" icon="user" onPress={() => router.push('/manage/profile')} last/>
     </Group>
-    <Group title="Application"><Option title="Check for updates" detail={`Installed version ${currentAppVersion}`} icon="refresh" onPress={() => { void checkForAppUpdate({ force: true, interactive: true }); }} last/></Group>
+    <Group title="Application">
+      <Option title="Check for updates" detail={`Installed version ${currentAppVersion}`} icon="refresh" onPress={() => { void checkForAppUpdate({ force: true, interactive: true }); }}/>
+      <Option title="Update history" detail={updateHistory.length ? `Recent versions: ${updateHistory.slice(0, 3).join(', ')}` : 'No confirmed updates yet'} icon="receipt" onPress={() => Alert.alert('Installed update history', updateHistory.length ? updateHistory.join('\n') : 'No updates have been confirmed on this device yet.')} last/>
+    </Group>
     <Group title="Account"><Option title="Sign out" detail="Leave this workspace securely" icon="logout" onPress={() => Alert.alert('Sign out?', 'You will need to sign in again.', [{ text:'Cancel',style:'cancel' }, { text:'Sign out',style:'destructive',onPress:()=>{ void signOut(); } }])} last/></Group>
   </Screen>;
 }

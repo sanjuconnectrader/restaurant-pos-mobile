@@ -19,7 +19,10 @@ export default function RootLayout() {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') void checkForAppUpdate();
     });
-    return () => subscription.remove();
+    const interval = setInterval(() => {
+      if (AppState.currentState === 'active') void checkForAppUpdate();
+    }, 30 * 60 * 1000);
+    return () => { subscription.remove(); clearInterval(interval); };
   }, []);
   return (
     <KeyboardProvider statusBarTranslucent navigationBarTranslucent>
